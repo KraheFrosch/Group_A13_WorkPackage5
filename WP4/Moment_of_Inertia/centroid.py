@@ -1,7 +1,6 @@
 import math as m
 import constants2 as con
 import Stringer as string
-from Vertices_calculator import get_local_chord
 import variables as var
 import Chord 
 import matplotlib.pyplot as plt

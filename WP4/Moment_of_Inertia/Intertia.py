@@ -1,12 +1,12 @@
 import math as m
 import constants2 as con
 import Stringer as string
-from Vertices_calculator import get_local_chord
 import variables as var
 import Chord 
 import matplotlib.pyplot as plt
 import centroid as cent
 import scipy as sp
+
 
 
 beta_up = con.Angle_up_line
@@ -24,7 +24,7 @@ I_zz_lst = []
 J_lst = []
 
 for i, y in enumerate(cent.y_location_lst):
-    chord = get_local_chord(y)
+    chord = Chord.get_local_chord(y)
     n_up = int(string.f_str_count_up(y))
     n_low = int(string.f_str_count_low(y))
     Coords_up, Coords_low = string.stringer_coords(n_up, n_low)
