@@ -62,20 +62,21 @@ def section_properties(y, t_up, t_low, n_up, n_low, t_le, t_te, a_str, w_str, t_
     z_u = 0.5 * (con.Spar_LE_up + con.Spar_TE_up) * c
     z_l = 0.5 * (con.Spar_LE_low + con.Spar_TE_low) * c
 
-    z_str = np.array([p[1] * c for p in coords_up] + [p[1] * c for p in coords_low])
-    a_tot = a_le + a_te + a_u + a_l + (n_up + n_low) * a_str
-    z_c = (a_le * z_le + a_te * z_te + a_u * z_u + a_l * z_l + a_str * z_str.sum()) / a_tot
-
     if w_str > t_str > 0:
         a1, d1 = w_str * t_str, 0.5 * t_str
         a2, d2 = t_str * (w_str - t_str), 0.5 * (w_str + t_str)
-        d_bar = (a1 * d1 + a2 * d2) / (a1 + a2)
+        d_bar = (a1 * d1 + a2 * d2) / (a1 + a2)   # distance skin -> L-stringer centroid
         i_str_own = (
             w_str * t_str**3 / 12.0 + a1 * (d1 - d_bar) ** 2
             + t_str * (w_str - t_str) ** 3 / 12.0 + a2 * (d2 - d_bar) ** 2
         )
     else:
-        i_str_own = 0.0
+        d_bar, i_str_own = 0.0, 0.0
+
+    # L centroid sits d_bar inside the skin: down for upper stringers, up for lower stringers
+    z_str = np.array([p[1] * c - d_bar for p in coords_up] + [p[1] * c + d_bar for p in coords_low])
+    a_tot = a_le + a_te + a_u + a_l + (n_up + n_low) * a_str
+    z_c = (a_le * z_le + a_te * z_te + a_u * z_u + a_l * z_l + a_str * z_str.sum()) / a_tot
 
     i_str = len(z_str) * i_str_own + a_str * np.sum((z_c - z_str) ** 2)
     i_xx = (
