@@ -1,16 +1,13 @@
 """Define and compare multiple wingbox configurations for WP5.1 skin buckling."""
 
-import sys
 from pathlib import Path
 import numpy as np
 import matplotlib.pyplot as plt
 
-HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent if HERE.name == "WP5" else HERE
-sys.path[0:0] = [str(ROOT)]
-
 from WP5.Skin_buckling import MIN_MS, compute_skin_buckling
 from WP5 import variables as var
+
+ROOT = Path(__file__).resolve().parent
 DEFAULT_RIBS = list(var.rib_y_locations)
 
 # =============================================================================
@@ -26,7 +23,7 @@ CONFIGURATIONS = [
         "t_spar_TE": 0.003,
         "stringer_leg_width": 0.0,
         "stringer_thickness": 0.0,
-        "stringer_y_start": [0.0, 5.0, 8.0, 11.0],
+        "stringer_y_start": [0.0, 5.177, 8.0, 11.0],
         "n_stringers_up": [0, 0, 0, 0],
         "n_stringers_low": [0, 0, 0, 0],
         "rib_y_locations": DEFAULT_RIBS,
@@ -37,9 +34,9 @@ CONFIGURATIONS = [
         "t_skin_low": 0.003,
         "t_spar_LE": 0.003,
         "t_spar_TE": 0.003,
-        "stringer_leg_width": 0.045,   # 45 x 45 x 5 mm L-section -> 425 mm^2
-        "stringer_thickness": 0.005,
-        "stringer_y_start": [0.0, 5.0, 8.0, 11.0],
+        "stringer_leg_width": 0.035,
+        "stringer_thickness": 0.0065,
+        "stringer_y_start": [0.0, 5.177, 8.0, 11.0],
         "n_stringers_up": [25, 18, 9, 3],
         "n_stringers_low": [25, 18, 9, 3],
         "rib_y_locations": DEFAULT_RIBS,
@@ -50,24 +47,24 @@ CONFIGURATIONS = [
         "t_skin_low": 0.002,
         "t_spar_LE": 0.003,
         "t_spar_TE": 0.003,
-        "stringer_leg_width": 0.030,   # 30 x 30 x 5 mm L-section -> 275 mm^2
-        "stringer_thickness": 0.005,
-        "stringer_y_start": [0.0, 5.0, 8.0, 11.0],
+        "stringer_leg_width": 0.028,
+        "stringer_thickness": 0.0055,
+        "stringer_y_start": [0.0, 5.177, 8.0, 11.0],
         "n_stringers_up": [50, 30, 17, 10],
         "n_stringers_low": [50, 30, 17, 10],
         "rib_y_locations": DEFAULT_RIBS,
     },
     {
         "name": "Design 4: WP5 sized (PASS)",
-        "t_skin_up": [0.0040, 0.0036, 0.0032, 0.0030],
-        "t_skin_low": [0.0035, 0.0032, 0.0028, 0.0025],
+        "t_skin_up": [0.0038, 0.0035, 0.0032, 0.0030],
+        "t_skin_low": [0.0034, 0.0030, 0.0028, 0.0025],
         "t_spar_LE": 0.006,
         "t_spar_TE": 0.006,
-        "stringer_leg_width": 0.045,   # 45 x 45 x 5 mm L-section -> 425 mm^2
-        "stringer_thickness": 0.005,
-        "stringer_y_start": [0.0, 5.0, 8.0, 11.0],
-        "n_stringers_up": [28, 22, 16, 10],
-        "n_stringers_low": [24, 18, 13, 8],
+        "stringer_leg_width": 0.040,
+        "stringer_thickness": 0.0065,
+        "stringer_y_start": [0.0, 5.177, 8.0, 11.0],
+        "n_stringers_up": [28, 20, 15, 9],
+        "n_stringers_low": [24, 17, 12, 8],
         "rib_y_locations": DEFAULT_RIBS,
     },
 ]
