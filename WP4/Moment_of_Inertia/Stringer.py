@@ -11,7 +11,7 @@ Angle_low_line = m.atan(0.0164)
 Length_up_line = m.sqrt((const.Spar_LE_up-const.Spar_TE_up)**2 + (const.Spar_TE_pos-const.Spar_LE_pos)**2)
 Length_low_line = m.sqrt((const.Spar_LE_low-const.Spar_TE_low)**2 + (const.Spar_TE_pos-const.Spar_LE_pos)**2)
 
-# Number of stringers along the span (Appendix D, kind="previous")
+# stringers per section
 f_str_count_up = sp.interpolate.interp1d(var.stringer_y_start, var.upper_stringer_counts, kind="previous", fill_value="extrapolate")
 f_str_count_low = sp.interpolate.interp1d(var.stringer_y_start, var.lower_stringer_counts, kind="previous", fill_value="extrapolate")
 

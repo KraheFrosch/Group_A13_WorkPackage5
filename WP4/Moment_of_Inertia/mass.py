@@ -5,9 +5,7 @@ import variables as var
 import Stringer as string
 import Chord
 
-# Mass of the wing box: spars + skins + stringers.
-# Ribs, fasteners, sealant etc. are NOT included.
-# Fine grid so the stringer drops are captured accurately.
+# ribs not included
 N_mass = 2000
 
 
@@ -15,7 +13,7 @@ def wingbox_mass(N=N_mass):
     y = np.linspace(0, con.Half_span, N)
     chord = np.array([Chord.get_local_chord(yi) for yi in y])
 
-    # Cross-sectional area of each component at every station [m^2]
+    # areas [m^2]
     A_LE = var.LE_spar_thickness * con.Spar_LE_height * chord
     A_TE = var.TE_spar_thickness * con.Spar_TE_height * chord
     A_up = var.upper_skin_thickness * con.Skin_Up_length * chord
@@ -24,7 +22,6 @@ def wingbox_mass(N=N_mass):
     n_str = np.array([int(string.f_str_count_up(yi)) + int(string.f_str_count_low(yi)) for yi in y])
     A_str = n_str * var.area_stringer
 
-    # Mass = density * integral of area over the span
     masses = {
         "Front spar": con.rho * trapezoid(A_LE, y),
         "Rear spar": con.rho * trapezoid(A_TE, y),

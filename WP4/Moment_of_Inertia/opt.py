@@ -4,7 +4,6 @@ import numpy as np
 from scipy.optimize import minimize
 from scipy.integrate import trapezoid
 
-# Automatyczne wykrycie ścieżek (działa zarówno w Moment_of_Inertia/, jak i w głównym folderze)
 HERE = Path(__file__).resolve().parent
 MOI_DIR = HERE if (HERE / "constants2.py").exists() else HERE / "Moment_of_Inertia"
 ROOT_DIR = MOI_DIR.parent
@@ -15,22 +14,21 @@ import variables as var
 import Stringer as string
 from deflection import bending_deflection, twist
 
-# --- 1. OGRANICZENIA PROJEKTOWE (łatwa edycja) ---
-MIN_SKIN_THICKNESS, MAX_SKIN_THICKNESS = 0.001, 0.030  # [m] min 1 mm dla skin!
-MIN_SPAR_THICKNESS, MAX_SPAR_THICKNESS = 0.002, 0.050  # [m] dźwigary
-MIN_STRINGER_AREA,  MAX_STRINGER_AREA  = 1e-4,  5e-3   # [m^2] pole przekroju 1 podłużnicy
-MIN_STRINGERS,      MAX_STRINGERS      = 2,     45     # [-] liczba podłużnic w sekcji
+# bounds
+MIN_SKIN_THICKNESS, MAX_SKIN_THICKNESS = 0.001, 0.030  # [m]
+MIN_SPAR_THICKNESS, MAX_SPAR_THICKNESS = 0.002, 0.050  # [m]
+MIN_STRINGER_AREA,  MAX_STRINGER_AREA  = 1e-4,  5e-3   # [m^2]
+MIN_STRINGERS,      MAX_STRINGERS      = 2,     45     # per section
 
-# --- 2. SIATKI I OBCIĄŻENIA (zgodne z mass.py oraz centroid.py/main.py) ---
 y_start = np.asarray(var.stringer_y_start, dtype=float)
 n_sec = len(y_start)
 
-# Gęsta siatka do masy (identycznie jak w mass.py: N = 2000)
+# mass grid
 y_m = np.linspace(0, con.Half_span, 2000)
 c_m = con.C_r - (con.C_r - con.C_t) * (y_m / con.Half_span)
 sec_m = np.searchsorted(y_start, y_m, "right") - 1
 
-# Siatka stacji do sztywności i ugięcia (identycznie jak w centroid.py: N = 30)
+# stiffness grid
 y = np.linspace(0, con.Half_span, 30)
 c = con.C_r - (con.C_r - con.C_t) * (y / con.Half_span)
 sec = np.searchsorted(y_start, y, "right") - 1
@@ -41,7 +39,7 @@ loads = {
     for d in [np.loadtxt(ROOT_DIR / f, delimiter=",", skiprows=1)]
 }
 
-# Współrzędne z/c podłużnic pobrane bezpośrednio ze Stringer.py
+# stringer z/c
 STR_Z_UP  = {n: np.array([p[1] for p in string.stringer_coords(n, 0)[0]]) for n in range(MAX_STRINGERS + 1)}
 STR_Z_LOW = {n: np.array([p[1] for p in string.stringer_coords(0, n)[1]]) for n in range(MAX_STRINGERS + 1)}
 
@@ -59,7 +57,6 @@ def _str_stats(n_val, table):
 
 
 def mass_breakdown(t_le, t_te, t_u, t_l, a_s, nu_sec, nl_sec):
-    """Masa 1 skrzydła z rozbiciem na elementy — 1:1 jak w mass.py."""
     n_tot = np.asarray(nu_sec, dtype=float)[sec_m] + np.asarray(nl_sec, dtype=float)[sec_m]
     parts = {
         "Front spar": con.rho * trapezoid(t_le * con.Spar_LE_height * c_m, y_m),
@@ -106,7 +103,6 @@ def stiffness_props(t_le, t_te, t_u, t_l, a_s, nu_sec, nl_sec):
     return I_xx, J
 
 
-# --- 3. OPTYMALIZACJA ---
 if __name__ == "__main__":
     scale = np.array([1e-2, 1e-2, 1e-3, 1e-3, 1e-3] + [10.0] * (2 * n_sec))
     bnds = [
@@ -123,7 +119,7 @@ if __name__ == "__main__":
         t_le, t_te, t_u, t_l, a_s, nu_s, nl_s = unpack(u)
         I_xx, J = stiffness_props(t_le, t_te, t_u, t_l, a_s, nu_s, nl_s)
         v_lim = 0.15 * 2 * con.Half_span
-        # Wymuszenie nierosnącej liczby podłużnic ku końcówce (n_1 >= n_2 >= ...) + limity ugięcia i skręcenia
+        # fewer stringers outboard
         out = list(-np.diff(nu_s)) + list(-np.diff(nl_s))
         for M, T in loads.values():
             out += [
@@ -135,7 +131,7 @@ if __name__ == "__main__":
     x0 = np.r_[0.004, 0.004, 0.003, 0.003, 3e-4, np.linspace(30, 6, n_sec), np.linspace(30, 6, n_sec)]
     x0 = np.array([np.clip(v, lo, hi) for v, (lo, hi) in zip(x0, bnds)])
 
-    # Krok 1: optymalizacja grubości, pola podłużnicy oraz liczby podłużnic w każdej sekcji
+    # step 1: all variables
     r1 = minimize(
         lambda u: cost_mass(*unpack(u)) / 1e3,
         x0 / scale,
@@ -145,12 +141,12 @@ if __name__ == "__main__":
         options={"ftol": 1e-9, "maxiter": 400},
     )
 
-    # Zaokrąglenie liczby podłużnic do liczb całkowitych (z zachowaniem n_1 >= n_2 >= ...)
+    # whole stringers
     _, _, _, _, _, nu_f, nl_f = unpack(r1.x)
     nu_opt = np.maximum.accumulate(np.round(nu_f)[::-1])[::-1].astype(int).tolist()
     nl_opt = np.maximum.accumulate(np.round(nl_f)[::-1])[::-1].astype(int).tolist()
 
-    # Krok 2: dokładne dobranie grubości i pola podłużnicy dla całkowitych liczb podłużnic
+    # step 2: fixed counts
     s5 = scale[:5]
     r2 = minimize(
         lambda u: cost_mass(*(u * s5), nu_opt, nl_opt) / 1e3,
@@ -168,12 +164,12 @@ if __name__ == "__main__":
     parts = mass_breakdown(t_le, t_te, t_u, t_l, a_s, nu_opt, nl_opt)
 
     print(f"Status: {r2.message}")
-    print(f"Masa 1 skrzydła: {parts['Total']:.1f} kg | Oba skrzydła: {2 * parts['Total']:.1f} kg")
+    print(f"Half wing: {parts['Total']:.1f} kg | Both wings: {2 * parts['Total']:.1f} kg")
     for k, val in parts.items():
         if k != "Total":
             print(f"  {k:12s}: {val:7.1f} kg")
 
-    print("\n# --- Skopiuj i wklej do variables.py ---")
+    print("\n# --- paste into variables.py ---")
     print(f"area_stringer = {a_s:.6f} #[m2]")
     print(f"LE_spar_thickness = {t_le:.6f} #[m]")
     print(f"TE_spar_thickness = {t_te:.6f} #[m]")
@@ -187,8 +183,8 @@ if __name__ == "__main__":
     for fn, (M, T) in loads.items():
         v_tip = bending_deflection(y, M, con.E, I_opt)[1][-1]
         phi_tip = np.degrees(twist(y, T, con.G, J_opt)[-1])
-        print(f"{fn}: ugięcie = {v_tip:.3f} m (limit {0.30 * con.Half_span:.3f} m), "
-              f"skręcenie = {phi_tip:.2f} deg (limit 10.00 deg)")
+        print(f"{fn}: deflection = {v_tip:.3f} m (limit {0.30 * con.Half_span:.3f} m), "
+              f"twist = {phi_tip:.2f} deg (limit 10.00 deg)")
         
     
 

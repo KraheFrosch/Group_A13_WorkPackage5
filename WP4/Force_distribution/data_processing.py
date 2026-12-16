@@ -4,58 +4,43 @@ import numpy as np
 import scipy as sp
 import constants as const
 
-# filepath = path to the data file
-
-# data summary:
-# Invisicd, simulated at 10m/s with 3D panel method (mesh 13 in x and 19 in y panels)
-
-# this function takes the XFLR data and outputs the functions for c, cl, cd, y
-
+# XFLR5, inviscid, 10 m/s
 
 def build_aerodynamic_database(filepath, first_line, last_line):
-    # getting data from the header
     with open(filepath, 'r', encoding='latin1') as file:
         lines = file.readlines()
-        # The CL value is on the 10th line (index 9).
         cl_line = lines[9]
         CL_total_xflr = float(cl_line.split('=')[1].strip())
 
-    # skip irrelevant data
     data = np.genfromtxt(filepath, skip_header = first_line - 1, max_rows = last_line - first_line + 1, encoding='latin1')
-    # Select data for the wing with a positive y-coordinate
+    # positive y only
     data = data[data[:, 0] >= 0]
 
     y_span = data[:, 0]
     chord = data[:, 1]
-    ai = data[:, 2]  # sonias line
+    ai = data[:, 2]
     cl = data[:, 3]
     cd = data[:, 5]
     cm = data[:, 7]
     
 
-    # interpolating to get the functions
     chord_funct = sp.interpolate.interp1d(y_span, chord, kind='cubic', fill_value="extrapolate")
     cl_funct = sp.interpolate.interp1d(y_span, cl, kind='cubic', fill_value="extrapolate")
     cd_funct = sp.interpolate.interp1d(y_span, cd, kind='cubic', fill_value="extrapolate") 
     cm_funct = sp.interpolate.interp1d(y_span, cm, kind='cubic', fill_value="extrapolate")
     ai_funct = sp.interpolate.interp1d(y_span, ai, kind='cubic', fill_value="extrapolate")
 
-    # ethans input(only last one)
     return chord_funct, cl_funct, cd_funct, cm_funct, ai_funct, CL_total_xflr
 
-# for all constants
 def calculate_scaled_distributions(y_eval, c0_func, c10_func, CL_0_total, CL_10_total, CL_desired):
 
     c0_dist = c0_func(y_eval)
     c10_dist = c10_func(y_eval)
 
-    # Calculate the interpolation fraction
     fraction = (CL_desired - CL_0_total) / (CL_10_total - CL_0_total)
 
-    # Determine the target spanwise lift distribution
     c_desired_dist = c0_dist + fraction * (c10_dist - c0_dist)
 
-    # Determine the specific angle of attack
     alpha_desired = fraction * 10.0
 
     return c_desired_dist, alpha_desired
@@ -116,21 +101,18 @@ _DATA_DIR = Path(__file__).resolve().parent
 filepath0 = _DATA_DIR / 'MainWing_a=0.00_v=10.00ms.txt'
 filepath10 = _DATA_DIR / 'MainWing_a=10.00_v=10.00ms.txt'
 
-# Spanwise-table runs from lines 22 to 59 with 38 rows (one per panel along the y-axis)
+# spanwise table
 first_line = 22
 last_line = 59
-# build_aerodynamic_database for file 0 degrees
 chord_func, cl_func_0, cd_func_0, cm_func_0, ai_func_0, CL_total_0 = build_aerodynamic_database(filepath0, first_line, last_line)
-# build_aerodynamic_database for file 10 degrees
 chord_func, cl_func_10, cd_func_10, cm_func_10, ai_func_10, CL_total_10 = build_aerodynamic_database(filepath10, first_line, last_line)
 
 CL_desired = const.CL_desired
 
-# creating measurement points along the wing
 num_points = 200
 y_eval = np.linspace(0, const.wing_geometry["b"] / 2, num_points)
 
-# Default 1g cruise distributions
+# 1g cruise
 default_loads = compute_aerodynamic_loads(CL_desired, const.q_real_flight, y_eval)
 chord_dist = default_loads["chord"]
 cl_desired_dist = default_loads["cl"]

@@ -9,17 +9,15 @@ import constants as const
 def get_normal_force(L_prime, D_prime, alpha_deg):
 
     alpha_rad = np.radians(alpha_deg)
-    # N'(y) = cos(alpha)*L'(y) + sin(alpha)*D'(y)
     N_prime = np.cos(alpha_rad) * L_prime + np.sin(alpha_rad) * D_prime
     return N_prime
 
 
 def shear_force_distribution(w_func, y, b, n=1, fuel_fraction=1.0):
 
-    # S(x) = int_x^L w(x) dx
     integral_lift, err1 = sp.integrate.quad(w_func, y, b)
 
-    # Work around the combined hardcoded wing + fuel weight distribution in constants.py
+    # scale fuel fraction
     weight_scale = (const.m_wing_half + fuel_fraction * const.m_fuel_half) / (
         const.m_wing_half + const.m_fuel_half
     )
@@ -28,7 +26,7 @@ def shear_force_distribution(w_func, y, b, n=1, fuel_fraction=1.0):
 
     integral_val = integral_lift + integral_weight
 
-    # point load from engine
+    # engine weight
     if y < const.y_engine:
         integral_val -= n * const.f_down_engine
 
@@ -43,10 +41,9 @@ def bending_moment_distribution(
         S_func, y, b, points=[const.y_engine] if y < const.y_engine else None
     )
 
-    # M(x) = -int_x^L S(x) dx
     Moment = -integral_val
 
-    # Point bending couple from inboard spanwise thrust component (Appendix A.3 & C.4)
+    # thrust couple
     if y < const.y_engine and thrust_N != 0.0 and z_engine != 0.0:
         if sweep_deg is None:
             sweep_deg = const.wing_geometry["sweep_c4_deg"]
@@ -59,15 +56,12 @@ def torque_distribution(
     q_func, d_func, t_func, y, b, n, thrust_N, z_engine, sweep_deg
 ):
 
-    # tau(x) = int_x^L [q(x)*d(x) + t(x)] dx
     integrand = lambda x: q_func(x) * d_func(x) + t_func(x)
     integral_val, error = sp.integrate.quad(integrand, y, b)
 
     if y < const.y_engine:
         integral_val -= n * const.f_down_engine * const.x_engine_c
         if thrust_N != 0.0 and z_engine != 0.0:
-            # if sweep_deg is None:
-            #     sweep_deg = const.wing_geometry["sweep_c4_deg"]
             integral_val += thrust_N * np.cos(np.radians(sweep_deg)) * z_engine
 
     return integral_val
@@ -118,7 +112,6 @@ def compute_force_diagrams(
     if sweep_deg is None:
         sweep_deg = const.wing_geometry["sweep_c4_deg"]
 
-    # Recompute aerodynamic distributions for this specific load case (Appendix B.3.3 & C.2)
     aero = dat.compute_aerodynamic_loads(CL_desired, q, y_eval)
     N_prime = get_normal_force(aero["L_prime"], aero["D_prime"], aero["alpha_deg"])
 
@@ -189,16 +182,13 @@ def compute_force_diagrams(
 
 
 if __name__ == "__main__":
-    safety_factor = 1.75  # CS 25.303 ultimate factor (use 1.0 for limit loads)
+    safety_factor = 1.75  # 1.5 x 1.15
     load_type_label = (
         f"Ultimate Loads, SF = {safety_factor:g}"
         if safety_factor != 1.0
         else "Limit Loads, SF = 1.0"
     )
 
-    # Critical positive and negative load cases (WP4.1 Deliverable b).
-    # Replace or extend CL_desired, q, fuel_fraction, and z_engine once WP4.3 V-n
-    # load cases and engine vertical offset are finalized.
     load_cases = [
         {
             "label": f"Positive critical (n = {const.n_max})",
