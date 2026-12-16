@@ -24,3 +24,4 @@ E = 72.0e9        # [Pa] Young's modulus
 G = 27.0e9        # [Pa] shear modulus
 rho = 2780        # [kg/m^3] density
 sigma_y = 450e6   # [Pa] yield strength (for WP5)
+nu = 0.33 # [-] Poisson's ratio (aluminium, for WP5 plate buckling)
