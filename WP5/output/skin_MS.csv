@@ -1,0 +1,139 @@
+design,y_in_m,y_out_m,"upper skin, n = 2.5","lower skin, n = -1"
+Design 1 (thick skin),0.000,0.556,0.02555,0.05552
+Design 1 (thick skin),0.556,1.111,0.0264,0.05693
+Design 1 (thick skin),1.111,1.667,0.02732,0.05841
+Design 1 (thick skin),1.667,2.222,0.02833,0.05997
+Design 1 (thick skin),2.222,2.778,0.02941,0.06159
+Design 1 (thick skin),2.778,3.333,0.03056,0.06323
+Design 1 (thick skin),3.333,3.889,0.03179,0.06489
+Design 1 (thick skin),3.889,4.444,0.03308,0.0665
+Design 1 (thick skin),4.444,5.000,0.03441,0.06804
+Design 1 (thick skin),5.000,5.177,0.293,0.5688
+Design 1 (thick skin),5.177,5.742,0.03319,0.07833
+Design 1 (thick skin),5.742,6.306,0.03583,0.08461
+Design 1 (thick skin),6.306,6.871,0.039,0.09215
+Design 1 (thick skin),6.871,7.435,0.04285,0.1013
+Design 1 (thick skin),7.435,8.000,0.04762,0.1127
+Design 1 (thick skin),8.000,8.600,0.04943,0.1171
+Design 1 (thick skin),8.600,9.200,0.05732,0.1361
+Design 1 (thick skin),9.200,9.800,0.06803,0.1618
+Design 1 (thick skin),9.800,10.400,0.08315,0.1984
+Design 1 (thick skin),10.400,11.000,0.1056,0.2529
+Design 1 (thick skin),11.000,11.519,0.1616,0.3892
+Design 1 (thick skin),11.519,12.037,0.2159,0.5229
+Design 1 (thick skin),12.037,12.556,0.3092,0.7555
+Design 1 (thick skin),12.556,13.074,0.4909,1.215
+Design 1 (thick skin),13.074,13.593,0.9189,2.32
+Design 1 (thick skin),13.593,14.111,2.326,6.092
+Design 1 (thick skin),14.111,14.630,12.32,35.19
+Design 2 (25-3 stringers),0.000,0.556,0.4413,0.9587
+Design 2 (25-3 stringers),0.556,1.111,0.4907,1.058
+Design 2 (25-3 stringers),1.111,1.667,0.5449,1.165
+Design 2 (25-3 stringers),1.667,2.222,0.6067,1.284
+Design 2 (25-3 stringers),2.222,2.778,0.6794,1.422
+Design 2 (25-3 stringers),2.778,3.333,0.7652,1.583
+Design 2 (25-3 stringers),3.333,3.889,0.8628,1.761
+Design 2 (25-3 stringers),3.889,4.444,0.9731,1.956
+Design 2 (25-3 stringers),4.444,5.000,1.103,2.18
+Design 2 (25-3 stringers),5.000,5.177,0.5508,1.069
+Design 2 (25-3 stringers),5.177,5.742,0.542,1.279
+Design 2 (25-3 stringers),5.742,6.306,0.6375,1.505
+Design 2 (25-3 stringers),6.306,6.871,0.7597,1.794
+Design 2 (25-3 stringers),6.871,7.435,0.9205,2.176
+Design 2 (25-3 stringers),7.435,8.000,1.124,2.661
+Design 2 (25-3 stringers),8.000,8.600,0.2735,0.648
+Design 2 (25-3 stringers),8.600,9.200,0.347,0.8235
+Design 2 (25-3 stringers),9.200,9.800,0.4547,1.081
+Design 2 (25-3 stringers),9.800,10.400,0.6159,1.469
+Design 2 (25-3 stringers),10.400,11.000,0.8587,2.056
+Design 2 (25-3 stringers),11.000,11.519,0.138,0.3321
+Design 2 (25-3 stringers),11.519,12.037,0.2053,0.4972
+Design 2 (25-3 stringers),12.037,12.556,0.3143,0.768
+Design 2 (25-3 stringers),12.556,13.074,0.5313,1.315
+Design 2 (25-3 stringers),13.074,13.593,1.067,2.695
+Design 2 (25-3 stringers),13.593,14.111,2.916,7.637
+Design 2 (25-3 stringers),14.111,14.630,15.8,45.12
+Design 3 (50-10 stringers),0.000,0.556,0.7931,1.723
+Design 3 (50-10 stringers),0.556,1.111,0.8838,1.905
+Design 3 (50-10 stringers),1.111,1.667,0.9871,2.11
+Design 3 (50-10 stringers),1.667,2.222,1.109,2.347
+Design 3 (50-10 stringers),2.222,2.778,1.247,2.611
+Design 3 (50-10 stringers),2.778,3.333,1.411,2.918
+Design 3 (50-10 stringers),3.333,3.889,1.598,3.261
+Design 3 (50-10 stringers),3.889,4.444,1.819,3.656
+Design 3 (50-10 stringers),4.444,5.000,2.071,4.094
+Design 3 (50-10 stringers),5.000,5.177,0.6093,1.183
+Design 3 (50-10 stringers),5.177,5.742,0.5947,1.403
+Design 3 (50-10 stringers),5.742,6.306,0.7047,1.664
+Design 3 (50-10 stringers),6.306,6.871,0.8474,2.002
+Design 3 (50-10 stringers),6.871,7.435,1.028,2.43
+Design 3 (50-10 stringers),7.435,8.000,1.268,3
+Design 3 (50-10 stringers),8.000,8.600,0.3705,0.8778
+Design 3 (50-10 stringers),8.600,9.200,0.4774,1.133
+Design 3 (50-10 stringers),9.200,9.800,0.6319,1.503
+Design 3 (50-10 stringers),9.800,10.400,0.8605,2.052
+Design 3 (50-10 stringers),10.400,11.000,1.221,2.923
+Design 3 (50-10 stringers),11.000,11.519,0.4981,1.199
+Design 3 (50-10 stringers),11.519,12.037,0.7389,1.79
+Design 3 (50-10 stringers),12.037,12.556,1.17,2.858
+Design 3 (50-10 stringers),12.556,13.074,2.05,5.073
+Design 3 (50-10 stringers),13.074,13.593,4.217,10.65
+Design 3 (50-10 stringers),13.593,14.111,11.6,30.37
+Design 3 (50-10 stringers),14.111,14.630,65.55,187.1
+Design 4 (skin sized),0.000,0.575,1.124,1.299
+Design 4 (skin sized),0.575,1.150,1.253,1.437
+Design 4 (skin sized),1.150,1.726,1.397,1.588
+Design 4 (skin sized),1.726,2.301,1.563,1.757
+Design 4 (skin sized),2.301,2.876,1.76,1.953
+Design 4 (skin sized),2.876,3.451,1.991,2.18
+Design 4 (skin sized),3.451,4.027,2.249,2.433
+Design 4 (skin sized),4.027,4.602,2.555,2.713
+Design 4 (skin sized),4.602,5.177,2.911,3.036
+Design 4 (skin sized),5.177,5.742,1.101,1.233
+Design 4 (skin sized),5.742,6.306,1.305,1.462
+Design 4 (skin sized),6.306,6.871,1.552,1.743
+Design 4 (skin sized),6.871,7.435,1.876,2.104
+Design 4 (skin sized),7.435,8.000,2.301,2.587
+Design 4 (skin sized),8.000,8.600,1.135,1.171
+Design 4 (skin sized),8.600,9.200,1.456,1.511
+Design 4 (skin sized),9.200,9.800,1.92,1.989
+Design 4 (skin sized),9.800,10.400,2.604,2.707
+Design 4 (skin sized),10.400,11.000,3.68,3.832
+Design 4 (skin sized),11.000,11.519,1.376,1.662
+Design 4 (skin sized),11.519,12.037,2.021,2.488
+Design 4 (skin sized),12.037,12.556,3.206,3.943
+Design 4 (skin sized),12.556,13.074,5.569,7.007
+Design 4 (skin sized),13.074,13.593,11.37,14.56
+Design 4 (skin sized),13.593,14.111,31.08,41.37
+Design 4 (skin sized),14.111,14.630,174.5,254.1
+Test design,0.000,0.500,3.527,7.664
+Test design,0.500,1.000,3.875,8.361
+Test design,1.000,1.500,4.27,9.143
+Test design,1.500,2.000,4.697,9.973
+Test design,2.000,2.500,5.19,10.92
+Test design,2.500,3.000,5.762,11.99
+Test design,3.000,3.500,6.422,13.21
+Test design,3.500,4.000,7.139,14.5
+Test design,4.000,4.500,7.97,15.97
+Test design,4.500,5.000,8.935,17.63
+Test design,5.000,5.177,2.345,4.551
+Test design,5.177,5.647,2.228,5.259
+Test design,5.647,6.118,2.549,6.018
+Test design,6.118,6.588,2.945,6.956
+Test design,6.588,7.059,3.441,8.13
+Test design,7.059,7.530,4.053,9.584
+Test design,7.530,8.000,4.804,11.37
+Test design,8.000,8.500,1.348,2.247
+Test design,8.500,9.000,1.655,2.766
+Test design,9.000,9.500,2.076,3.481
+Test design,9.500,10.000,2.642,4.446
+Test design,10.000,10.500,3.446,5.821
+Test design,10.500,11.000,4.641,7.88
+Test design,11.000,11.454,1.151,1.823
+Test design,11.454,11.908,1.602,2.557
+Test design,11.908,12.361,2.352,3.787
+Test design,12.361,12.815,3.733,6.085
+Test design,12.815,13.269,6.46,10.71
+Test design,13.269,13.723,13.24,22.5
+Test design,13.723,14.176,36.1,63.99
+Test design,14.176,14.630,205.1,399.9
