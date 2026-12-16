@@ -31,11 +31,16 @@ def load_case(n):
 LOADS = {"n = 2.5": load_case(2.5), "n = -1": load_case(-1)}
 
 
+def loads_at(case, y):
+    y_tab, *loads = LOADS[case]
+    return [np.interp(y, y_tab, q) for q in loads]
+
+
 def ribs(design):
     stops = sorted({*design["y_start"], *FORCED_RIBS, con.Half_span})
     y = [0.0]
     for y0, y1 in zip(stops, stops[1:]):
-        n = int(np.ceil((y1 - y0) / design["rib_pitch"] - 1e-9))
+        n = int(np.ceil((y1 - y0) / value_at(design, "rib_pitch", y0) - 1e-9))
         y.extend(np.linspace(y0, y1, n + 1)[1:])
     return np.array(y)
 
@@ -61,7 +66,8 @@ def l_stringer(w, t):
 def section(design, y):
     keys = ("t_skin_up", "t_skin_low", "t_spar_front", "t_spar_rear", "n_up", "n_low")
     t_up, t_low, t_f, t_r, n_up, n_low = (value_at(design, k, y) for k in keys)
-    A_str, d_str, I_str = l_stringer(design["w_str"], design["t_str"])
+    w_str, t_str = value_at(design, "w_str", y), value_at(design, "t_str", y)
+    A_str, d_str, I_str = l_stringer(w_str, t_str)
 
     # box corners
     c = con.C_r - (con.C_r - con.C_t) * y / con.Half_span
@@ -71,38 +77,32 @@ def section(design, y):
     h_f, h_r = z_fu - z_fl, z_ru - z_rl
     L_up, L_low = np.hypot(dx, z_ru - z_fu), np.hypot(dx, z_rl - z_fl)
 
-    # stringers at skin
-    z_up = z_fu + (z_ru - z_fu) * np.arange(1, n_up + 1) / (n_up + 1)
-    z_low = z_fl + (z_rl - z_fl) * np.arange(1, n_low + 1) / (n_low + 1)
-    n = n_up + n_low
+    # equally spaced stringers
+    def row(n, z1, z2, z_off):
+        spread = (z2 - z1)**2 * n * (n - 1) / (12 * (n + 1))
+        return n * A_str, (z1 + z2) / 2 + z_off, n * I_str + A_str * spread
 
-    A = np.array([t_f * h_f, t_r * h_r, t_up * L_up, t_low * L_low] + [A_str] * n)
-    z = np.array([z_fu + z_fl, z_ru + z_rl, z_fu + z_ru, z_fl + z_rl]) / 2
-    z = np.concatenate([z, z_up - d_str, z_low + d_str])
-    I = A[:4] * np.array([h_f, h_r, z_ru - z_fu, z_rl - z_fl])**2 / 12
-    I = np.append(I, [I_str] * n)
-
-    z_c = (A * z).sum() / A.sum()
-    I_xx = (I + A * (z - z_c)**2).sum()
+    # area, centroid, own I
+    parts = [
+        (t_f * h_f, (z_fu + z_fl) / 2, t_f * h_f**3 / 12),
+        (t_r * h_r, (z_ru + z_rl) / 2, t_r * h_r**3 / 12),
+        (t_up * L_up, (z_fu + z_ru) / 2, t_up * L_up * (z_ru - z_fu)**2 / 12),
+        (t_low * L_low, (z_fl + z_rl) / 2, t_low * L_low * (z_rl - z_fl)**2 / 12),
+        row(n_up, z_fu, z_ru, -d_str),
+        row(n_low, z_fl, z_rl, d_str),
+    ]
+    A = sum(a for a, _, _ in parts)
+    z_c = sum(a * z for a, z, _ in parts) / A
+    I_xx = sum(I + a * (z - z_c)**2 for a, z, I in parts)
     A_enc = (h_f + h_r) / 2 * dx
     J = 4 * A_enc**2 / (h_f / t_f + h_r / t_r + L_up / t_up + L_low / t_low)
 
-    edges = {
-        "upper skin": [z_fu, z_ru],
-        "lower skin": [z_fl, z_rl],
-        "front spar": [z_fu, z_fl],
-        "rear spar": [z_ru, z_rl],
-    }
-    if n_up:
-        edges["upper stringers"] = [z_up[0], z_up[-1]]
-    if n_low:
-        edges["lower stringers"] = [z_low[0], z_low[-1]]
-
     return {
-        "A": A.sum(), "A_enc": A_enc, "I_xx": I_xx, "J": J, "z_c": z_c,
-        "z_top": max(z_fu, z_ru), "z_bot": min(z_fl, z_rl), "edges": edges,
+        "A": A, "A_enc": A_enc, "I_xx": I_xx, "J": J, "z_c": z_c,
+        "z_top": max(z_fu, z_ru), "z_bot": min(z_fl, z_rl), "corners": (z_fu, z_fl, z_ru, z_rl),
         "h_f": h_f, "h_r": h_r, "t_f": t_f, "t_r": t_r, "t_up": t_up, "t_low": t_low,
         "b_up": L_up / (n_up + 1), "b_low": L_low / (n_low + 1), "n_up": n_up, "n_low": n_low,
+        "w_str": w_str, "t_str": t_str,
     }
 
 
@@ -114,10 +114,8 @@ def bay_points(design):
             p = section(design, y)
             p["L"] = y1 - y0
             p["h_f_rib"], p["h_r_rib"] = rib["h_f"], rib["h_r"]
-            for case, (y_tab, S, M, T) in LOADS.items():
-                p["S"] = np.interp(y, y_tab, S)
-                p["M"] = np.interp(y, y_tab, M)
-                p["T"] = np.interp(y, y_tab, T)
+            for case in LOADS:
+                p["S"], p["M"], p["T"] = loads_at(case, y)
                 p["s_top"] = p["M"] * (p["z_top"] - p["z_c"]) / p["I_xx"]
                 p["s_bot"] = p["M"] * (p["z_bot"] - p["z_c"]) / p["I_xx"]
                 yield i, case, p

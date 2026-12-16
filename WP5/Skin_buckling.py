@@ -1,11 +1,13 @@
+import numpy as np
+
 from designs import DESIGNS
 from geometry import K_PLATE, bay_points, empty_ms, take_min
 from plots import plot_ms, print_lowest, save_csv
 
 
 def k_c(r):  # Fig. 17, curve C
-    m = max(1, int(r))
-    return min((m / r + r / m)**2, ((m + 1) / r + r / (m + 1))**2)
+    m = np.maximum(1, np.floor(r))
+    return np.minimum((m / r + r / m)**2, ((m + 1) / r + r / (m + 1))**2)
 
 
 def sigma_cr(L, b, t):

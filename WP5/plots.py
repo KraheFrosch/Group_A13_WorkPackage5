@@ -16,7 +16,7 @@ def style(label):
 
 
 def design_panels(ylabel):
-    cols = min(3, len(DESIGNS))
+    cols = 2 if len(DESIGNS) == 4 else min(3, len(DESIGNS))
     rows = int(np.ceil(len(DESIGNS) / cols))
     fig, axes = plt.subplots(rows, cols, figsize=(4.4 * cols, 3.5 * rows), sharex=True, sharey=True, squeeze=False)
     axes = axes.flat
@@ -29,6 +29,12 @@ def design_panels(ylabel):
     return fig, axes[:len(DESIGNS)]
 
 
+def save_panels(fig, axes, name):
+    fig.legend(*axes[0].get_legend_handles_labels(), loc="lower center", ncol=3)
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
+    fig.savefig(OUT / f"{name}.png", dpi=200)
+
+
 def plot_ms(name, mode, results):
     fig, axes = design_panels(f"MS {mode} [-]")
     for ax, d, ms in zip(axes, DESIGNS, results):
@@ -38,9 +44,7 @@ def plot_ms(name, mode, results):
         ax.set_ylim(0, 5)
         if np.isinf(list(ms.values())).all():
             ax.text(0.5, 0.5, "no stringers", transform=ax.transAxes, ha="center")
-    axes[0].legend(fontsize=8, loc="upper left")
-    fig.tight_layout()
-    fig.savefig(OUT / f"{name}.png", dpi=200)
+    save_panels(fig, axes, name)
 
 
 def save_csv(name, results):

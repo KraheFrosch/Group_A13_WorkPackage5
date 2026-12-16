@@ -7,7 +7,7 @@ from Column_buckling import column_ms
 from Compression import strength_ms
 from Skin_buckling import skin_ms
 from designs import DESIGNS
-from geometry import LOADS, bay_points, con, ribs, section
+from geometry import EPS, LOADS, bay_points, con, ribs, section, value_at
 from plots import OUT
 from spar_web_buckling import web_ms
 from WP4.Moment_of_Inertia.deflection import bending_deflection, twist
@@ -35,10 +35,21 @@ def tip(design):
     return max(v), max(phi)
 
 
-def stringer_gap(design):
-    if design["w_str"] == 0:
-        return np.inf
-    return min(min(p["b_up"], p["b_low"]) for _, _, p in bay_points(design)) - design["w_str"]
+def stringer_gap(design):  # sideways and in depth
+    gap = np.inf
+    for _, _, p in bay_points(design):
+        w = p["w_str"]
+        if w > 0:
+            gap = min(gap, p["b_up"] - w, p["b_low"] - w, p["h_r"] - 2 * w)
+    return gap
+
+
+def stringers(design, y):
+    return value_at(design, "n_up", y) + value_at(design, "n_low", y)
+
+
+def joints(design):  # rib-stringer crossings
+    return sum(stringers(design, max(y - EPS, 0)) for y in ribs(design))
 
 
 def lowest(ms):
@@ -50,7 +61,7 @@ def num(x, digits=2):
 
 
 if __name__ == "__main__":
-    header = ["design", "mass [kg]", "v tip [m]", "twist [deg]", "compression", "tension",
+    header = ["design", "mass [kg]", "ribs", "stringers", "joints", "v tip [m]", "twist [deg]", "compression", "tension",
               "skin", "web", "column", "gap [mm]", "result"]
     rows = []
     for d in DESIGNS:
@@ -59,7 +70,7 @@ if __name__ == "__main__":
         ms = [lowest(strength_ms(d, -1)), lowest(strength_ms(d, 1)),
               lowest(skin_ms(d)), lowest(web_ms(d)), lowest(column_ms(d))]
         ok = v <= MAX_DEFLECTION and phi <= MAX_TWIST and min(ms) >= 1 and gap >= 0
-        rows.append([d["name"], num(mass(d), 0), num(v), num(phi), *map(num, ms), num(gap * 1e3, 1),
+        rows.append([d["name"], num(mass(d), 0), len(ribs(d)), stringers(d, 0), joints(d), num(v), num(phi), *map(num, ms), num(gap * 1e3, 1),
                      "pass" if ok else "fail"])
 
     for row in [header] + rows:

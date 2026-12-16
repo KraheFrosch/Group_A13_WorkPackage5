@@ -7,14 +7,18 @@ from plots import plot_ms, print_lowest, save_csv
 K = 1  # pinned at the ribs
 
 
+def sigma_cr(L, w, t):
+    A, _, I = l_stringer(w, t)
+    return K * np.pi**2 * con.E * I / (L**2 * A)
+
+
 def column_ms(design):
     ms = empty_ms(design, ["upper stringers, n = 2.5", "lower stringers, n = -1"])
     up, low = ms.values()
-    A, _, I = l_stringer(design["w_str"], design["t_str"])
-    if A == 0:
-        return ms
     for i, _, p in bay_points(design):
-        s_cr = K * np.pi**2 * con.E * I / (p["L"]**2 * A)
+        if p["w_str"] == 0:
+            continue
+        s_cr = sigma_cr(p["L"], p["w_str"], p["t_str"])
         if p["n_up"]:
             take_min(up, i, s_cr, -p["s_top"])
         if p["n_low"]:

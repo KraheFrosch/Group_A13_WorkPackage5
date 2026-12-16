@@ -4,7 +4,7 @@ Wing box analysis for AE2111-I. WP4 gives the loads and stiffness, WP5 the stren
 
 ## WP5
 
-All designs are in `WP5/designs.py`. Every script runs all of them and writes to `WP5/output/`.
+The designs and rib stations are in `WP5/designs.py`. Every script runs all of them and writes to `WP5/output/`.
 
 | Script | Reader | Output |
 |---|---|---|
@@ -13,6 +13,7 @@ All designs are in `WP5/designs.py`. Every script runs all of them and writes to
 | `Column_buckling.py` | WP5.1 stringer column buckling | `column_MS` |
 | `Compression.py` | WP5.1 compressive strength | `compression_MS` |
 | `Tension.py` | WP5.2 tensile strength | `tension_MS` |
+| `Sizing.py` | WP5.3 lightest design per stringer size and rib spacing | `rib_spacing` |
 | `design_check.py` | WP5.3 mass, stiffness and lowest MS per design | `design_check.csv` |
 | `Ixx_designs.py` | second moment of area | `Ixx` |
 

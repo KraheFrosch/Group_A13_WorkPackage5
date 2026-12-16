@@ -3,7 +3,7 @@ import numpy as np
 
 from designs import DESIGNS
 from geometry import K_PLATE, LOADS, bay_points, con, empty_ms, ribs, section, take_min, value_at
-from plots import OUT, design_panels, plot_ms, print_lowest, save_csv
+from plots import OUT, design_panels, plot_ms, print_lowest, save_csv, save_panels
 
 K_V = 1.5  # max / average shear
 TAU_Y = con.sigma_y / np.sqrt(3)
@@ -18,14 +18,17 @@ def tau_cr(L, h, t):
     return K_PLATE * k_s(max(L, h) / b) * (t / b)**2
 
 
+def tau_applied(p, t):
+    tau_v = K_V * abs(p["S"]) / (p["h_f"] * p["t_f"] + p["h_r"] * p["t_r"])
+    return tau_v + abs(p["T"]) / (2 * p["A_enc"] * t)
+
+
 def web_ms(design):
     labels = [f"{spar} spar, {case}" for spar in ("front", "rear") for case in LOADS]
     ms = empty_ms(design, labels + ["shear yield"])
     for i, case, p in bay_points(design):
-        tau_v = K_V * abs(p["S"]) / (p["h_f"] * p["t_f"] + p["h_r"] * p["t_r"])
-        q_t = abs(p["T"]) / (2 * p["A_enc"])
         for spar, h, t in (("front", p["h_f_rib"], p["t_f"]), ("rear", p["h_r_rib"], p["t_r"])):
-            tau = tau_v + q_t / t
+            tau = tau_applied(p, t)
             take_min(ms[f"{spar} spar, {case}"], i, tau_cr(p["L"], h, t), tau)
             take_min(ms["shear yield"], i, TAU_Y, tau)
     return ms
@@ -59,9 +62,7 @@ def plot_thickness():
         t = [value_at(d, "t_spar_front", y) * 1e3 for y in r[:-1]]
         ax.stairs(t, r, baseline=None, color="k", lw=2, label="design")
         ax.set_ylim(0, 10)
-    axes[0].legend(fontsize=8)
-    fig.tight_layout()
-    fig.savefig(OUT / "web_thickness.png", dpi=200)
+    save_panels(fig, axes, "web_thickness")
 
 
 def plot_rib_pitch():
