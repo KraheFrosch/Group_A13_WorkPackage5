@@ -1,0 +1,120 @@
+design,y_in_m,y_out_m,"upper skin, n = 2.5","lower skin, n = -1"
+Option 1 (close ribs),0.000,0.338,3.265,2.759
+Option 1 (close ribs),0.338,0.677,3.442,2.929
+Option 1 (close ribs),0.677,1.015,3.636,3.114
+Option 1 (close ribs),1.015,1.353,3.848,3.317
+Option 1 (close ribs),1.353,1.692,4.08,3.529
+Option 1 (close ribs),1.692,2.030,4.334,3.671
+Option 1 (close ribs),2.030,2.357,4.607,3.901
+Option 1 (close ribs),2.357,2.685,4.898,4.057
+Option 1 (close ribs),2.685,3.012,5.215,4.223
+Option 1 (close ribs),3.012,3.340,5.565,4.4
+Option 1 (close ribs),3.340,3.646,2.932,2.654
+Option 1 (close ribs),3.646,3.952,3.119,2.756
+Option 1 (close ribs),3.952,4.258,3.323,2.864
+Option 1 (close ribs),4.258,4.565,3.545,2.977
+Option 1 (close ribs),4.565,4.871,3.788,3.097
+Option 1 (close ribs),4.871,5.177,4.053,3.222
+Option 1 (close ribs),5.177,5.524,2.756,2.425
+Option 1 (close ribs),5.524,5.871,3.045,2.613
+Option 1 (close ribs),5.871,6.218,3.348,2.83
+Option 1 (close ribs),6.218,6.565,3.68,3.079
+Option 1 (close ribs),6.565,6.912,4.069,3.368
+Option 1 (close ribs),6.912,7.259,4.526,3.706
+Option 1 (close ribs),7.259,7.606,5.069,4.104
+Option 1 (close ribs),7.606,7.953,5.72,4.578
+Option 1 (close ribs),7.953,8.300,6.508,5.146
+Option 1 (close ribs),8.300,8.650,1.03,1.42
+Option 1 (close ribs),8.650,9.000,1.182,1.631
+Option 1 (close ribs),9.000,9.350,1.37,1.894
+Option 1 (close ribs),9.350,9.700,1.608,2.227
+Option 1 (close ribs),9.700,10.050,1.914,2.656
+Option 1 (close ribs),10.050,10.400,2.314,3.219
+Option 1 (close ribs),10.400,10.750,2.829,3.974
+Option 1 (close ribs),10.750,11.100,3.486,4.835
+Option 1 (close ribs),11.100,11.450,4.402,6.022
+Option 1 (close ribs),11.450,11.768,1.094,1.039
+Option 1 (close ribs),11.768,12.086,1.435,1.365
+Option 1 (close ribs),12.086,12.404,1.896,1.86
+Option 1 (close ribs),12.404,12.722,2.615,2.564
+Option 1 (close ribs),12.722,13.040,3.813,3.712
+Option 1 (close ribs),13.040,13.358,5.992,5.806
+Option 1 (close ribs),13.358,13.676,10.39,10.17
+Option 1 (close ribs),13.676,13.994,20.95,21.31
+Option 1 (close ribs),13.994,14.312,57.06,61.19
+Option 1 (close ribs),14.312,14.630,323.4,378.5
+Option 2 (balanced),0.000,0.507,1.222,1.695
+Option 2 (balanced),0.507,1.015,1.335,1.817
+Option 2 (balanced),1.015,1.522,1.465,1.954
+Option 2 (balanced),1.522,2.030,1.615,2.109
+Option 2 (balanced),2.030,2.467,1.756,2.346
+Option 2 (balanced),2.467,2.903,1.909,2.499
+Option 2 (balanced),2.903,3.340,2.083,2.667
+Option 2 (balanced),3.340,3.952,1.055,1.547
+Option 2 (balanced),3.952,4.565,1.203,1.697
+Option 2 (balanced),4.565,5.177,1.366,1.868
+Option 2 (balanced),5.177,5.802,1.208,1.988
+Option 2 (balanced),5.802,6.426,1.428,2.364
+Option 2 (balanced),6.426,7.051,1.719,2.863
+Option 2 (balanced),7.051,7.675,2.111,3.516
+Option 2 (balanced),7.675,8.300,2.639,4.309
+Option 2 (balanced),8.300,8.930,1.026,1.043
+Option 2 (balanced),8.930,9.560,1.324,1.342
+Option 2 (balanced),9.560,10.190,1.776,1.794
+Option 2 (balanced),10.190,10.820,2.493,2.521
+Option 2 (balanced),10.820,11.450,3.627,3.707
+Option 2 (balanced),11.450,12.086,1.327,1.019
+Option 2 (balanced),12.086,12.722,2.257,1.794
+Option 2 (balanced),12.722,13.358,4.547,3.706
+Option 2 (balanced),13.358,13.994,12.06,10.35
+Option 2 (balanced),13.994,14.630,65.56,61.87
+Option 3 (many stringers),0.000,0.507,2.529,8.484
+Option 3 (many stringers),0.507,1.015,2.757,9.202
+Option 3 (many stringers),1.015,1.522,3.017,10.02
+Option 3 (many stringers),1.522,2.030,3.317,10.95
+Option 3 (many stringers),2.030,2.467,3.673,12.02
+Option 3 (many stringers),2.467,2.903,4.023,13.03
+Option 3 (many stringers),2.903,3.340,4.388,14.07
+Option 3 (many stringers),3.340,3.799,1.193,4.341
+Option 3 (many stringers),3.799,4.258,1.314,4.733
+Option 3 (many stringers),4.258,4.718,1.434,5.112
+Option 3 (many stringers),4.718,5.177,1.569,5.533
+Option 3 (many stringers),5.177,5.697,1.129,4.474
+Option 3 (many stringers),5.697,6.218,1.299,5.161
+Option 3 (many stringers),6.218,6.739,1.514,6.027
+Option 3 (many stringers),6.739,7.259,1.789,7.136
+Option 3 (many stringers),7.259,7.780,2.145,8.524
+Option 3 (many stringers),7.780,8.300,2.564,10.25
+Option 3 (many stringers),8.300,8.825,1.077,1.049
+Option 3 (many stringers),8.825,9.350,1.35,1.306
+Option 3 (many stringers),9.350,9.875,1.728,1.671
+Option 3 (many stringers),9.875,10.400,2.245,2.209
+Option 3 (many stringers),10.400,10.925,3.03,2.979
+Option 3 (many stringers),10.925,11.450,4.235,4.195
+Option 3 (many stringers),11.450,11.980,1.315,1.011
+Option 3 (many stringers),11.980,12.510,2.064,1.603
+Option 3 (many stringers),12.510,13.040,3.559,2.797
+Option 3 (many stringers),13.040,13.570,7.207,5.821
+Option 3 (many stringers),13.570,14.100,19.39,16.3
+Option 3 (many stringers),14.100,14.630,107.7,99.04
+Option 4 (few ribs),0.000,0.677,1.123,1.739
+Option 4 (few ribs),0.677,1.353,1.251,1.913
+Option 4 (few ribs),1.353,2.030,1.404,2.117
+Option 4 (few ribs),2.030,2.685,1.59,2.363
+Option 4 (few ribs),2.685,3.340,1.8,2.63
+Option 4 (few ribs),3.340,3.952,1.037,1.031
+Option 4 (few ribs),3.952,4.565,1.171,1.158
+Option 4 (few ribs),4.565,5.177,1.33,1.301
+Option 4 (few ribs),5.177,5.958,1.081,1.339
+Option 4 (few ribs),5.958,6.739,1.336,1.68
+Option 4 (few ribs),6.739,7.519,1.699,2.102
+Option 4 (few ribs),7.519,8.300,2.213,2.718
+Option 4 (few ribs),8.300,9.088,1.035,1.158
+Option 4 (few ribs),9.088,9.875,1.429,1.619
+Option 4 (few ribs),9.875,10.662,2.105,2.387
+Option 4 (few ribs),10.662,11.450,3.247,3.785
+Option 4 (few ribs),11.450,12.086,1.327,1.019
+Option 4 (few ribs),12.086,12.722,2.257,1.794
+Option 4 (few ribs),12.722,13.358,4.547,3.706
+Option 4 (few ribs),13.358,13.994,12.06,10.35
+Option 4 (few ribs),13.994,14.630,65.56,61.87

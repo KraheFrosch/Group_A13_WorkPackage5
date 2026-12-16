@@ -9,8 +9,6 @@ import scipy as sp
 
 
 
-#MOI front spar:
-#Spar_LE_00MOI = (1/12)*(Spar_LE_height^3)*(Spar_LE_Thick)+(Spar_LE_height)*(Spar_LE_Thick)*(m.sqrt((LE_spar_x)^2+(LE_spar_z)^2))^2
 t_up = var.upper_skin_thickness  
 t_low = var.lower_skin_thickenss 
 
@@ -64,13 +62,13 @@ for y in np.linspace(0, con.Half_span, N_stations):
     cent_up_x = (Spar_LE_pos+Spar_TE_pos)/2
     cent_up_z = (Spar_TE_up + Spar_LE_up)/2
 
-    #Areas:
+    #Areas
     A_LE = t_LE*Spar_LE_height
     A_TE = t_TE*Spar_TE_height
     A_up = t_up*m.sqrt((Spar_LE_up-Spar_TE_up)**2 + (Spar_LE_pos-Spar_TE_pos)**2)
     A_low = t_low*m.sqrt((Spar_LE_low-Spar_TE_low)**2 + (Spar_LE_pos-Spar_TE_pos)**2)
 
-    for i in range(n_up): #import coordinates of upper stringers and multiply by area
+    for i in range(n_up):
         Xloc_str_up = Coords_up[i][0] * chord
         valtime_x_up = A_string*Xloc_str_up
         cent_str_x_up += valtime_x_up
@@ -80,7 +78,7 @@ for y in np.linspace(0, con.Half_span, N_stations):
         cent_str_z_up += valtime_z_up
 
 
-    for i in range(n_low): #import coordinates of lower stringers and multiply by area
+    for i in range(n_low):
         Xloc_str_low = Coords_low[i][0] * chord
         valtime_x_low = A_string*Xloc_str_low
         cent_str_x_low += valtime_x_low
@@ -100,10 +98,3 @@ for y in np.linspace(0, con.Half_span, N_stations):
 f_c_x=sp.interpolate.interp1d(y_location_lst, centroid_x_lst, kind = 'linear', bounds_error=True)
 f_c_z=sp.interpolate.interp1d(y_location_lst, centroid_z_lst, kind = 'linear', bounds_error=True)
 
-
-#print(centroid_x_lst[0],centroid_x_lst[-1])
-#print(centroid_z_lst[0],centroid_z_lst[-1])
-#plt.plot(centroid_x_lst, y_location_lst, label="x")
-#plt.plot(centroid_z_lst, y_location_lst, label="z")
-#plt.legend()
-#plt.show()

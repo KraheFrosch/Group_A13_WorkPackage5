@@ -1,0 +1,5 @@
+design,mass [kg],ribs,stringers,joints,v tip [m],twist [deg],compression,tension,skin,web,column,gap [mm],result
+Option 1 (close ribs),1279,45,26,923,3.52,3.04,1.01,1.01,1.03,1.02,1.09,21.3,pass
+Option 2 (balanced),1348,26,20,432,3.34,3.05,1.01,1.01,1.02,1.01,1.01,11.3,pass
+Option 3 (many stringers),1371,30,53,898,3.38,3.64,1.01,1.01,1.01,1.04,1.10,11.3,pass
+Option 4 (few ribs),1428,22,19,307,3.14,2.84,1.09,1.01,1.02,1.09,1.02,11.3,pass
