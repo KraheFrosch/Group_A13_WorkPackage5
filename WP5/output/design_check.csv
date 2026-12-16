@@ -1,0 +1,6 @@
+design,mass [kg],v tip [m],twist [deg],compression,tension,skin,web,column,gap [mm],result
+Design 1 (thick skin),1033,4.15,2.58,0.75,0.69,0.03,0.05,-,-,fail
+Design 2 (25-3 stringers),979,4.73,5.46,0.66,0.61,0.14,0.05,0.64,19.8,fail
+Design 3 (50-10 stringers),1007,4.62,7.77,0.69,0.64,0.37,0.05,0.29,3.1,fail
+Design 4 (skin sized),1248,3.86,4.77,0.84,0.69,1.10,0.38,0.58,6.4,fail
+Test design,1730,2.79,4.23,1.18,1.09,1.15,1.14,2.12,-3.9,fail

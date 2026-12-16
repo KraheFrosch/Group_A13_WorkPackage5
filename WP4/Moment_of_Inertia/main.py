@@ -6,7 +6,7 @@ import Intertia as inertia
 from pathlib import Path
 import mass
 from deflection import bending_deflection, twist
-LOAD_DIR = Path(__file__).resolve().parent.parent   # Group_A13_WorkPackage4
+LOAD_DIR = Path(__file__).resolve().parent.parent
 
 E = con.E
 G = con.G

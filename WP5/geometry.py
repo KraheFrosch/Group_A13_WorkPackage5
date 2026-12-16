@@ -1,86 +1,133 @@
-"""
-WP5 shared geometry helpers: chord, spar heights, enclosed area, rib bays, and
-piecewise-constant section properties.
-
-All lengths in metres. The wing box is the trapezoid of WP4 (Reader Fig. 1):
-front spar at x/c = 0.15, rear spar at x/c = 0.65, spar heights from the
-z/c values in Moment_of_Inertia/constants2.py.
-"""
-from __future__ import annotations
-
 import sys
 from pathlib import Path
 
 import numpy as np
+from scipy.interpolate import interp1d
 
-# ROOT_DIR is the folder holding Moment_of_Inertia/ and the load CSVs: WP4/ next to
-# WP5/ in the group workspace, or the repository root if there is no WP4/ folder.
-_REPO_DIR = Path(__file__).resolve().parent.parent
-ROOT_DIR = _REPO_DIR / "WP4" if (_REPO_DIR / "WP4").is_dir() else _REPO_DIR
-MOI_DIR = ROOT_DIR / "Moment_of_Inertia"
-if str(MOI_DIR) not in sys.path:
-    sys.path.append(str(MOI_DIR))  # append: WP5 modules keep priority over WP4 names
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.append(str(ROOT))
 
-# The editor cannot follow the sys.path change above, hence the pyright comments.
-import constants2 as con  # noqa: E402  # pyright: ignore[reportMissingImports]
-import Chord  # noqa: E402  # pyright: ignore[reportMissingImports]
+from WP4.Force_distribution.constants import y_engine
+from WP4.Moment_of_Inertia import constants2 as con
+from designs import FORCED_RIBS
 
-HALF_SPAN = con.Half_span
+K_PLATE = np.pi**2 * con.E / (12 * (1 - con.nu**2))
+EPS = 1e-6
 
 
-def chord(y: np.ndarray | float) -> np.ndarray:
-    """Local chord c(y) [m], via Chord.get_local_chord (linear taper)."""
-    y_arr = np.atleast_1d(np.asarray(y, dtype=float))
-    return np.array([Chord.get_local_chord(float(yi)) for yi in y_arr])
+def load_case(n):
+    y, *loads = np.loadtxt(ROOT / "WP4" / f"loads_n={n}.csv", delimiter=",", skiprows=1).T
+    i = np.searchsorted(y, y_engine)
+    table = [np.insert(y, i, [y_engine - EPS, y_engine])]
+    for q in loads:
+        # engine step
+        inboard = interp1d(y[:i], q[:i], fill_value="extrapolate")(y_engine)
+        outboard = interp1d(y[i:], q[i:], fill_value="extrapolate")(y_engine)
+        table.append(np.insert(q, i, [inboard, outboard]))
+    return table
 
 
-def spar_heights(y: np.ndarray | float) -> tuple[np.ndarray, np.ndarray]:
-    """Front and rear spar web heights h_f, h_r [m] at y."""
-    c = chord(y)
-    return con.Spar_LE_height * c, con.Spar_TE_height * c
+# y, S, M, T (SF = 1.75)
+LOADS = {"n = 2.5": load_case(2.5), "n = -1": load_case(-1)}
 
 
-def enclosed_area(y: np.ndarray | float) -> np.ndarray:
-    """Enclosed area A_i [m^2] of the single-cell trapezoidal box at y."""
-    c = chord(y)
-    h_f = con.Spar_LE_height * c
-    h_r = con.Spar_TE_height * c
+def ribs(design):
+    stops = sorted({*design["y_start"], *FORCED_RIBS, con.Half_span})
+    y = [0.0]
+    for y0, y1 in zip(stops, stops[1:]):
+        n = int(np.ceil((y1 - y0) / design["rib_pitch"] - 1e-9))
+        y.extend(np.linspace(y0, y1, n + 1)[1:])
+    return np.array(y)
+
+
+def value_at(design, key, y):
+    v = design[key]
+    if isinstance(v, list):
+        return v[np.searchsorted(design["y_start"], y, side="right") - 1]
+    return v
+
+
+def l_stringer(w, t):
+    if w == 0:
+        return 0.0, 0.0, 0.0
+    A1, z1 = w * t, t / 2  # flange
+    A2, z2 = (w - t) * t, (w + t) / 2  # web
+    A = A1 + A2
+    z = (A1 * z1 + A2 * z2) / A
+    I = w * t**3 / 12 + A1 * (z1 - z)**2 + t * (w - t)**3 / 12 + A2 * (z2 - z)**2
+    return A, z, I
+
+
+def section(design, y):
+    keys = ("t_skin_up", "t_skin_low", "t_spar_front", "t_spar_rear", "n_up", "n_low")
+    t_up, t_low, t_f, t_r, n_up, n_low = (value_at(design, k, y) for k in keys)
+    A_str, d_str, I_str = l_stringer(design["w_str"], design["t_str"])
+
+    # box corners
+    c = con.C_r - (con.C_r - con.C_t) * y / con.Half_span
+    z_fu, z_fl = con.Spar_LE_up * c, con.Spar_LE_low * c
+    z_ru, z_rl = con.Spar_TE_up * c, con.Spar_TE_low * c
     dx = (con.Spar_TE_pos - con.Spar_LE_pos) * c
-    return 0.5 * (h_f + h_r) * dx
+    h_f, h_r = z_fu - z_fl, z_ru - z_rl
+    L_up, L_low = np.hypot(dx, z_ru - z_fu), np.hypot(dx, z_rl - z_fl)
+
+    # stringers at skin
+    z_up = z_fu + (z_ru - z_fu) * np.arange(1, n_up + 1) / (n_up + 1)
+    z_low = z_fl + (z_rl - z_fl) * np.arange(1, n_low + 1) / (n_low + 1)
+    n = n_up + n_low
+
+    A = np.array([t_f * h_f, t_r * h_r, t_up * L_up, t_low * L_low] + [A_str] * n)
+    z = np.array([z_fu + z_fl, z_ru + z_rl, z_fu + z_ru, z_fl + z_rl]) / 2
+    z = np.concatenate([z, z_up - d_str, z_low + d_str])
+    I = A[:4] * np.array([h_f, h_r, z_ru - z_fu, z_rl - z_fl])**2 / 12
+    I = np.append(I, [I_str] * n)
+
+    z_c = (A * z).sum() / A.sum()
+    I_xx = (I + A * (z - z_c)**2).sum()
+    A_enc = (h_f + h_r) / 2 * dx
+    J = 4 * A_enc**2 / (h_f / t_f + h_r / t_r + L_up / t_up + L_low / t_low)
+
+    edges = {
+        "upper skin": [z_fu, z_ru],
+        "lower skin": [z_fl, z_rl],
+        "front spar": [z_fu, z_fl],
+        "rear spar": [z_ru, z_rl],
+    }
+    if n_up:
+        edges["upper stringers"] = [z_up[0], z_up[-1]]
+    if n_low:
+        edges["lower stringers"] = [z_low[0], z_low[-1]]
+
+    return {
+        "A": A.sum(), "A_enc": A_enc, "I_xx": I_xx, "J": J, "z_c": z_c,
+        "z_top": max(z_fu, z_ru), "z_bot": min(z_fl, z_rl), "edges": edges,
+        "h_f": h_f, "h_r": h_r, "t_f": t_f, "t_r": t_r, "t_up": t_up, "t_low": t_low,
+        "b_up": L_up / (n_up + 1), "b_low": L_low / (n_low + 1), "n_up": n_up, "n_low": n_low,
+    }
 
 
-def section_index(y: np.ndarray, y_start: list[float]) -> np.ndarray:
-    """Index of the piecewise-constant section each y lies in (same scheme as WP4 code)."""
-    return np.searchsorted(np.asarray(y_start, dtype=float), np.asarray(y, dtype=float), side="right") - 1
+def bay_points(design):
+    r = ribs(design)
+    for i, (y0, y1) in enumerate(zip(r, r[1:])):
+        rib = section(design, y0)
+        for y in np.linspace(y0, y1 - EPS, 20):
+            p = section(design, y)
+            p["L"] = y1 - y0
+            p["h_f_rib"], p["h_r_rib"] = rib["h_f"], rib["h_r"]
+            for case, (y_tab, S, M, T) in LOADS.items():
+                p["S"] = np.interp(y, y_tab, S)
+                p["M"] = np.interp(y, y_tab, M)
+                p["T"] = np.interp(y, y_tab, T)
+                p["s_top"] = p["M"] * (p["z_top"] - p["z_c"]) / p["I_xx"]
+                p["s_bot"] = p["M"] * (p["z_bot"] - p["z_c"]) / p["I_xx"]
+                yield i, case, p
 
 
-def section_value(y: np.ndarray, y_start: list[float], values: list[float]) -> np.ndarray:
-    """Evaluate a piecewise-constant per-section property (e.g. spar thickness) at y."""
-    return np.asarray(values, dtype=float)[section_index(y, y_start)]
+def empty_ms(design, labels):
+    n = len(ribs(design)) - 1
+    return {label: np.full(n, np.inf) for label in labels}
 
 
-def rib_layout(
-    pitch: float = 0.6,
-    forced: tuple[float, ...] = (5.0, 5.177, 8.0, 11.0),
-    half_span: float = HALF_SPAN,
-) -> np.ndarray:
-    """
-    Rib stations [m] from root (y = 0) to tip.
-
-    Ribs are forced at the given stations (engine, stringer run-outs). Each
-    interval between consecutive forced stations is split into the fewest equal
-    bays whose pitch does not exceed `pitch`.
-    """
-    anchors = np.unique(np.concatenate([[0.0], np.asarray(forced, float), [half_span]]))
-    anchors = anchors[(anchors >= 0.0) & (anchors <= half_span)]
-    ribs = [anchors[0]]
-    for y0, y1 in zip(anchors[:-1], anchors[1:]):
-        n = max(1, int(np.ceil((y1 - y0) / pitch - 1e-9)))
-        ribs.extend(np.linspace(y0, y1, n + 1)[1:])
-    return np.array(ribs)
-
-
-def bays(ribs: np.ndarray) -> list[tuple[float, float]]:
-    """List of (y_in, y_out) bays between consecutive ribs."""
-    r = np.asarray(ribs, dtype=float)
-    return list(zip(r[:-1], r[1:]))
+def take_min(ms, i, s_fail, s_applied):
+    if s_applied > 0:
+        ms[i] = min(ms[i], s_fail / s_applied)

@@ -21,12 +21,12 @@ for _p in (ROOT_DIR, FORCE_DIR, MOI_DIR):
     if str(_p) not in sys.path:
         sys.path.insert(0, str(_p))
 
-import constants as const  # noqa: E402
-import Chord  # noqa: E402
-import Stringer as string  # noqa: E402
-import constants2 as con  # noqa: E402
-from deflection import bending_deflection, twist  # noqa: E402
-from generate_graphs import (  # noqa: E402
+import constants as const
+import Chord
+import Stringer as string
+import constants2 as con
+from deflection import bending_deflection, twist
+from generate_graphs import (
     CASE_COLORS,
     CONTRIB_COLORS,
     DEFAULT_DPI,
@@ -38,9 +38,6 @@ from generate_graphs import (  # noqa: E402
 
 DEFAULT_FINAL_DIR = ROOT_DIR / "final_diagrams"
 
-# ---------------------------------------------------------------------------
-# Preliminary Wing Box Designs (Report Section 4.4, Tables 4.2 - 4.9)
-# ---------------------------------------------------------------------------
 DESIGNS: list[dict[str, Any]] = [
     {
         "id": "Design 1",
@@ -95,7 +92,6 @@ def _add_engine_marker(ax: plt.Axes, zero_line: bool = True, include_label: bool
 
 
 def evaluate_wingbox_design(design: dict[str, Any], y_grid: np.ndarray) -> dict[str, Any]:
-    """Compute spanwise I_xx, J, centroid, and half-wing mass for a wing box design."""
     y = np.asarray(y_grid, dtype=float)
     y_start = np.asarray(design["y_start"], dtype=float)
     n_up_sec = np.asarray(design["n_up"], dtype=int)
@@ -112,7 +108,6 @@ def evaluate_wingbox_design(design: dict[str, Any], y_grid: np.ndarray) -> dict[
     n_up_arr = n_up_sec[sec]
     n_low_arr = n_low_sec[sec]
 
-    # Cache stringer z/c arrays for all unique counts present in this design
     unique_counts = set(n_up_sec.tolist()) | set(n_low_sec.tolist())
     str_z_up = {
         k: np.array([p[1] for p in string.stringer_coords(k, 0)[0]], dtype=float)
@@ -180,7 +175,7 @@ def evaluate_wingbox_design(design: dict[str, Any], y_grid: np.ndarray) -> dict[
 
     J = 4.0 * (0.5 * (h_le + h_te) * dx) ** 2 / (h_le / t_le + h_te / t_te + L_u / t_u + L_l / t_l)
 
-    # Half-wing mass on N=2000 grid (consistent with Moment_of_Inertia/mass.py & opt.py)
+    # half-wing mass
     y_m = np.linspace(0.0, con.Half_span, 2000)
     c_m = con.C_r - (con.C_r - con.C_t) * (y_m / con.Half_span)
     sec_m = np.searchsorted(y_start, y_m, side="right") - 1
@@ -211,7 +206,6 @@ def compute_design_responses(
     case_neg: dict[str, Any],
     y_defl: np.ndarray,
 ) -> dict[str, Any]:
-    """Compute bending deflection and twist on y_defl for n = +2.5 and n = -1.0."""
     props = evaluate_wingbox_design(design, y_defl)
     out: dict[str, Any] = {"props": props}
     for key, c_data in [("pos", case_pos), ("neg", case_neg)]:
@@ -298,14 +292,12 @@ def plot_03_shear_combined(
     fig, axes = plt.subplots(1, 2, figsize=(11.8, 4.5), sharex=True)
     y = case_pos["y"]
 
-    # Left: Final Shear for n=+2.5 and n=-1.0
     axes[0].plot(y, case_pos["shear"]["total"] / 1e3, color=CASE_COLORS["pos"], lw=2.2, label=f"n = +2.5 (root: {case_pos['shear']['total'][0]/1e3:+.1f} kN)")
     axes[0].plot(y, case_neg["shear"]["total"] / 1e3, color=CASE_COLORS["neg"], lw=2.2, label=f"n = -1.0 (root: {case_neg['shear']['total'][0]/1e3:+.1f} kN)")
     _add_engine_marker(axes[0], zero_line=True)
     axes[0].set(xlabel="Spanwise Location y [m]", ylabel="Shear Force S [kN]", title="Final Shear Force Distribution")
     axes[0].grid(True); axes[0].legend(loc="best", fontsize=8.5)
 
-    # Right: Key shear contributions for n=+2.5
     s = case_pos["shear"]
     axes[1].plot(y, s["total"] / 1e3, color=CONTRIB_COLORS["total"], lw=2.4, label=f"Total S(y) (root: {s['total'][0]/1e3:+.1f} kN)")
     axes[1].plot(y, s["aero"] / 1e3, color=CONTRIB_COLORS["aero"], lw=1.9, label=f"Aerodynamic N' (root: {s['aero'][0]/1e3:+.1f} kN)")
@@ -330,14 +322,12 @@ def plot_04_moment_combined(
     fig, axes = plt.subplots(1, 2, figsize=(11.8, 4.5), sharex=True)
     y = case_pos["y"]
 
-    # Left: Final Bending Moment for n=+2.5 and n=-1.0
     axes[0].plot(y, case_pos["bending"]["total"] / 1e6, color=CASE_COLORS["pos"], lw=2.2, label=f"n = +2.5 (root: {case_pos['bending']['total'][0]/1e6:+.3f} MN·m)")
     axes[0].plot(y, case_neg["bending"]["total"] / 1e6, color=CASE_COLORS["neg"], lw=2.2, label=f"n = -1.0 (root: {case_neg['bending']['total'][0]/1e6:+.3f} MN·m)")
     _add_engine_marker(axes[0], zero_line=True)
     axes[0].set(xlabel="Spanwise Location y [m]", ylabel="Bending Moment M [MN·m]", title="Final Bending Moment Distribution")
     axes[0].grid(True); axes[0].legend(loc="best", fontsize=8.5)
 
-    # Right: Key bending moment contributions for n=+2.5
     m = case_pos["bending"]
     axes[1].plot(y, m["total"] / 1e6, color=CONTRIB_COLORS["total"], lw=2.4, label=f"Total M(y) (root: {m['total'][0]/1e6:+.2f} MN·m)")
     axes[1].plot(y, m["aero"] / 1e6, color=CONTRIB_COLORS["aero"], lw=1.9, label=f"Aerodynamic N' (root: {m['aero'][0]/1e6:+.2f} MN·m)")
@@ -363,14 +353,12 @@ def plot_05_torque_combined(
     fig, axes = plt.subplots(1, 2, figsize=(11.8, 4.5), sharex=True)
     y = case_pos["y"]
 
-    # Left: Final Torque for n=+2.5 and n=-1.0
     axes[0].plot(y, case_pos["torque"]["total"] / 1e3, color=CASE_COLORS["pos"], lw=2.2, label=f"n = +2.5 (root: {case_pos['torque']['total'][0]/1e3:+.1f} kN·m)")
     axes[0].plot(y, case_neg["torque"]["total"] / 1e3, color=CASE_COLORS["neg"], lw=2.2, label=f"n = -1.0 (root: {case_neg['torque']['total'][0]/1e3:+.1f} kN·m)")
     _add_engine_marker(axes[0], zero_line=True)
     axes[0].set(xlabel="Spanwise Location y [m]", ylabel="Torque T [kN·m]", title="Final Torque Distribution")
     axes[0].grid(True); axes[0].legend(loc="best", fontsize=8.5)
 
-    # Right: Key torque contributions for n=+2.5
     t = case_pos["torque"]
     axes[1].plot(y, t["total"] / 1e3, color=CONTRIB_COLORS["total"], lw=2.4, label=f"Total T(y) (root: {t['total'][0]/1e3:+.1f} kN·m)")
     axes[1].plot(y, t["aero_normal"] / 1e3, color=CONTRIB_COLORS["aero"], lw=1.9, label=f"Aero N'·d (root: {t['aero_normal'][0]/1e3:+.1f} kN·m)")
@@ -569,7 +557,7 @@ def main() -> None:
     case_neg = compute_load_case_breakdown(n=const.n_min, safety_factor=sf, verify=True)
     case_cruise = compute_load_case_breakdown(n=1.0, safety_factor=1.0, verify=True)
 
-    # Fine grid with step brackets around stringer drop-offs for crisp I_xx(y) plots
+    # both sides of drop-offs
     y_base = np.linspace(0.0, con.Half_span, 200)
     steps = []
     for ys in (5.0, 8.0, 11.0):
@@ -577,7 +565,6 @@ def main() -> None:
     y_stiff = np.unique(np.concatenate([y_base, steps]))
     stiffness_results = [(d, evaluate_wingbox_design(d, y_stiff)) for d in DESIGNS]
 
-    # 30-station grid matching Moment_of_Inertia/main.py & opt.py for exact deflection/twist verification
     y_defl = np.linspace(0.0, con.Half_span, 30)
     design_resps = [(d, compute_design_responses(d, case_pos, case_neg, y_defl)) for d in DESIGNS]
 
